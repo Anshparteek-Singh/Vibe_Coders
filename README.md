@@ -11,7 +11,7 @@ Data is stored in MongoDB behind a Repository abstraction.
 | Item | Value |
 |---|---|
 | Team members | Anshparteek Singh/ student ID: 300216419; Yashmeet Saini / student ID: 300217325 |
-| Git repository URL |  |
+| Git repository URL | https://github.com/Anshparteek-Singh/Vibe_Coders |
 | Technical demonstration video URL ||
 | Exact JDK version | OpenJDK 21.0.13 (JDK 21). TODO: run `java -version` on your machine and update this line if different |
 | Build tool | Maven 3.8+ (`pom.xml` included) |
