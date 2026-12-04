@@ -1,0 +1,26 @@
+@startuml
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam roundcorner 6
+skinparam ArrowColor #333333
+skinparam ClassBorderColor #1F4E79
+skinparam ClassBackgroundColor #F4F8FC
+skinparam PackageBorderColor #7F7F7F
+skinparam NoteBackgroundColor #FFF9DB
+skinparam NoteBorderColor #BFA600
+skinparam dpi 200
+hide empty description
+[*] --> REQUESTED : requestLoan()\n[eligible]
+REQUESTED --> APPROVED : approve()
+REQUESTED --> REJECTED : reject(reason)\n[reason not blank]
+APPROVED --> CHECKED_OUT : checkOut()\n[equipment AVAILABLE]\n/ dueDate = today + policy.loanPeriodDays
+CHECKED_OUT --> RETURNED : returnEquipment()\n/ lateFee = policy.calculateLateFee(daysLate)
+RETURNED --> [*]
+REJECTED --> [*]
+note right of CHECKED_OUT
+  Overdue is not a separate state: it is
+  derived (today > dueDate) while CHECKED_OUT.
+end note
+@enduml

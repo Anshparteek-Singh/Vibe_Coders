@@ -1,0 +1,52 @@
+@startuml
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam roundcorner 6
+skinparam ArrowColor #333333
+skinparam ClassBorderColor #1F4E79
+skinparam ClassBackgroundColor #F4F8FC
+skinparam PackageBorderColor #7F7F7F
+skinparam NoteBackgroundColor #FFF9DB
+skinparam NoteBorderColor #BFA600
+skinparam dpi 200
+hide circle
+hide methods
+class Borrower {
+  name
+  email
+}
+class "Borrower Category" as Cat <<student | faculty | staff>> {
+}
+class "Equipment Item" as Item {
+  name
+  category
+  condition / availability
+}
+class Loan {
+  requested on
+  checked out on
+  due date
+  returned on
+  rejection reason
+}
+class "Borrowing Policy" as Policy {
+  max active loans
+  loan period
+  late-fee rule
+}
+class "Late Fee" as Fee {
+  amount
+}
+Borrower "1" -- "0..*" Loan : makes >
+Loan "0..*" -- "1" Item : is for >
+Borrower "*" -- "1" Cat : belongs to >
+Cat "1" -- "1" Policy : is governed by >
+Loan "1" -- "0..1" Fee : may incur >
+note right of Loan
+  A loan moves through:
+  requested, approved or rejected,
+  checked out, returned.
+end note
+@enduml

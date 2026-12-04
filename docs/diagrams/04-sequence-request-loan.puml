@@ -1,0 +1,53 @@
+@startuml
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam roundcorner 6
+skinparam ArrowColor #333333
+skinparam ClassBorderColor #1F4E79
+skinparam ClassBackgroundColor #F4F8FC
+skinparam PackageBorderColor #7F7F7F
+skinparam NoteBackgroundColor #FFF9DB
+skinparam NoteBorderColor #BFA600
+skinparam dpi 200
+autonumber
+actor Borrower
+participant ConsoleApp
+participant LoanService
+participant BorrowerRepository as BR
+participant EquipmentRepository as ER
+participant EquipmentAvailability as EA
+participant LoanRepository as LR
+participant BorrowingPolicyRegistry as REG
+participant Loan
+
+Borrower -> ConsoleApp : choose "Request a loan"\n(borrowerId, equipmentId)
+ConsoleApp -> LoanService : requestLoan(borrowerId, equipmentId)
+LoanService -> BR : findById(borrowerId)
+BR --> LoanService : Borrower
+LoanService -> ER : findById(equipmentId)
+ER --> LoanService : Equipment
+LoanService -> EA : isAvailable(equipment)
+EA -> LR : findByEquipmentId(id)
+LR --> EA : loans
+EA --> LoanService : true / false
+alt equipment not available
+  LoanService --> ConsoleApp : BusinessRuleException
+  ConsoleApp --> Borrower : "NOT ALLOWED: ... not available"
+else available
+  LoanService -> LR : findByBorrowerId(borrowerId)
+  LR --> LoanService : existing loans
+  LoanService -> REG : forType(borrower.type)
+  REG --> LoanService : BorrowingPolicy
+  alt borrower has an overdue loan OR open loans >= policy.maxActiveLoans()
+    LoanService --> ConsoleApp : BusinessRuleException
+    ConsoleApp --> Borrower : "NOT ALLOWED: ..."
+  else eligible
+    LoanService -> Loan ** : request(borrowerId, equipmentId, today)
+    LoanService -> LR : save(loan)
+    LoanService --> ConsoleApp : loan (REQUESTED)
+    ConsoleApp --> Borrower : "Request created: LN-..."
+  end
+end
+@enduml

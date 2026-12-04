@@ -1,0 +1,45 @@
+@startuml
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam roundcorner 6
+skinparam ArrowColor #333333
+skinparam ClassBorderColor #1F4E79
+skinparam ClassBackgroundColor #F4F8FC
+skinparam PackageBorderColor #7F7F7F
+skinparam NoteBackgroundColor #FFF9DB
+skinparam NoteBorderColor #BFA600
+skinparam dpi 200
+skinparam linetype ortho
+package "com.campus.loan" {
+  package "ui" as ui
+  package "service" as service
+  package "policy" as policy
+  package "domain" as domain
+  package "repository\n(interfaces)" as repo
+  package "repository.mongo" as mongo
+  package "repository.memory" as mem
+}
+database "MongoDB" as db
+node "Main (composition root)" as main
+
+main ..> ui
+main ..> service
+main ..> mongo : default
+main ..> mem : --memory / tests
+ui --> service
+service --> domain
+service --> policy
+service --> repo
+policy --> domain
+repo --> domain
+mongo ..|> repo : implements
+mem ..|> repo : implements
+mongo --> db : MongoDB Java driver
+note bottom of service
+  Dependencies point inward: the domain
+  knows nothing about services, policies,
+  repositories, MongoDB or the UI.
+end note
+@enduml

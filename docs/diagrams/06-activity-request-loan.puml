@@ -1,0 +1,50 @@
+@startuml
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam roundcorner 6
+skinparam ArrowColor #333333
+skinparam ClassBorderColor #1F4E79
+skinparam ClassBackgroundColor #F4F8FC
+skinparam PackageBorderColor #7F7F7F
+skinparam NoteBackgroundColor #FFF9DB
+skinparam NoteBorderColor #BFA600
+skinparam dpi 200
+start
+:Borrower selects equipment and submits request;
+:Load borrower and equipment;
+if (Borrower and equipment exist?) then (no)
+  :Report "not found";
+  stop
+else (yes)
+endif
+if (Equipment status AVAILABLE\nand no open loan for it?) then (no)
+  :Reject: equipment not available;
+  stop
+else (yes)
+endif
+if (Borrower has an overdue loan?) then (yes)
+  :Reject: overdue loan;
+  stop
+else (no)
+endif
+:Select BorrowingPolicy for borrower type;
+if (Open loans >= policy.maxActiveLoans?) then (yes)
+  :Reject: loan limit reached;
+  stop
+else (no)
+endif
+:Create Loan in state REQUESTED;
+:Save loan through LoanRepository;
+:Show "Request created";
+:Review request;
+if (Approve?) then (yes)
+  :Loan state = APPROVED;
+else (no)
+  :Enter reason (mandatory);
+  :Loan state = REJECTED;
+  stop
+endif
+stop
+@enduml

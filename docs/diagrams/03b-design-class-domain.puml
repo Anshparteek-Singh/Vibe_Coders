@@ -1,0 +1,93 @@
+@startuml
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam roundcorner 6
+skinparam ArrowColor #333333
+skinparam ClassBorderColor #1F4E79
+skinparam ClassBackgroundColor #F4F8FC
+skinparam PackageBorderColor #7F7F7F
+skinparam NoteBackgroundColor #FFF9DB
+skinparam NoteBorderColor #BFA600
+skinparam dpi 200
+hide empty members
+class Loan <<State context>> {
+  -id: String
+  -borrowerId: String
+  -equipmentId: String
+  -dueDate: LocalDate
+  -lateFee: BigDecimal
+  -state: LoanState
+  +approve()
+  +reject(reason)
+  +checkOut(today, days)
+  +returnEquipment(today, fee)
+  +getStatus(): LoanStatus
+  +isOpen(): boolean
+  +isOverdueOn(day): boolean
+  +daysLateOn(day): long
+}
+interface LoanState <<interface>> {
+  +status(): LoanStatus
+  +approve(loan)
+  +reject(loan, reason)
+  +checkOut(loan, today, days)
+  +returnEquipment(loan, today, fee)
+}
+abstract class AbstractLoanState {
+  illegal transitions throw\nInvalidLoanTransitionException
+}
+class RequestedState
+class ApprovedState
+class CheckedOutState
+class ReturnedState
+class RejectedState
+class Equipment {
+  -id: String
+  -name: String
+  -category: String
+  -status: EquipmentStatus
+  +markOnLoan()
+  +markAvailable()
+  +sendToMaintenance()
+}
+class Borrower {
+  -id: String
+  -name: String
+  -email: String
+  -type: BorrowerType
+}
+enum LoanStatus {
+  REQUESTED
+  APPROVED
+  CHECKED_OUT
+  RETURNED
+  REJECTED
+}
+enum EquipmentStatus {
+  AVAILABLE
+  ON_LOAN
+  MAINTENANCE
+}
+enum BorrowerType {
+  STUDENT
+  FACULTY
+  STAFF
+}
+class BusinessRuleException
+class InvalidLoanTransitionException
+Loan o--> "1" LoanState : current state
+LoanState <|.. AbstractLoanState
+AbstractLoanState <|-- RequestedState
+AbstractLoanState <|-- ApprovedState
+AbstractLoanState <|-- CheckedOutState
+AbstractLoanState <|-- ReturnedState
+AbstractLoanState <|-- RejectedState
+Loan ..> LoanStatus
+Equipment ..> EquipmentStatus
+Borrower ..> BorrowerType
+BusinessRuleException <|-- InvalidLoanTransitionException
+Loan "*" ..> "1" Borrower : borrowerId
+Loan "*" ..> "1" Equipment : equipmentId
+@enduml

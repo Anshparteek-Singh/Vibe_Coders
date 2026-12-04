@@ -1,0 +1,15 @@
+# Build output
+target/
+out/
+# IDE
+.idea/
+*.iml
+.vscode/
+# Secrets - never commit credentials or connection strings
+.env
+*.env
+secrets*
+# OS / logs
+.DS_Store
+Thumbs.db
+*.log

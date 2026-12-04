@@ -1,0 +1,53 @@
+@startuml
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam roundcorner 6
+skinparam ArrowColor #333333
+skinparam ClassBorderColor #1F4E79
+skinparam ClassBackgroundColor #F4F8FC
+skinparam PackageBorderColor #7F7F7F
+skinparam NoteBackgroundColor #FFF9DB
+skinparam NoteBorderColor #BFA600
+skinparam dpi 200
+autonumber
+actor "Equipment Manager" as M
+participant ConsoleApp
+participant LoanService
+participant LoanRepository as LR
+participant BorrowingPolicyRegistry as REG
+participant "policy:BorrowingPolicy" as P
+participant "loan:Loan" as L
+participant "state:CheckedOutState" as S
+participant "item:Equipment" as E
+participant EquipmentRepository as ER
+
+M -> ConsoleApp : choose "Return equipment"\n(loanId, damaged?)
+ConsoleApp -> LoanService : returnEquipment(loanId, damaged)
+LoanService -> LR : findById(loanId)
+LR --> LoanService : loan
+note over LoanService : borrower and equipment are loaded from their repositories
+alt loan status is not CHECKED_OUT
+  LoanService --> ConsoleApp : InvalidLoanTransitionException
+else CHECKED_OUT
+  LoanService -> L : daysLateOn(today)
+  L --> LoanService : daysLate
+  LoanService -> REG : forType(borrower.type)
+  REG --> LoanService : policy
+  LoanService -> P : calculateLateFee(daysLate)
+  P --> LoanService : fee
+  LoanService -> L : returnEquipment(today, fee)
+  L -> S : returnEquipment(loan, today, fee)
+  S -> L : set returnedOn, lateFee, state = RETURNED
+  alt damaged
+    LoanService -> E : sendToMaintenance()
+  else not damaged
+    LoanService -> E : markAvailable()
+  end
+  LoanService -> LR : save(loan)
+  LoanService -> ER : save(equipment)
+  LoanService --> ConsoleApp : loan (RETURNED, fee)
+  ConsoleApp --> M : "Returned: ... late fee $x.xx"
+end
+@enduml

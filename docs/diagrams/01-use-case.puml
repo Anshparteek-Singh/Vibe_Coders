@@ -1,0 +1,36 @@
+@startuml
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam roundcorner 6
+skinparam ArrowColor #333333
+skinparam ClassBorderColor #1F4E79
+skinparam ClassBackgroundColor #F4F8FC
+skinparam PackageBorderColor #7F7F7F
+skinparam NoteBackgroundColor #FFF9DB
+skinparam NoteBorderColor #BFA600
+skinparam dpi 200
+left to right direction
+actor "Borrower\n(student / faculty / staff)" as B
+actor "Equipment Manager" as M
+rectangle "Campus Equipment Loan System" {
+  usecase "UC-01 Request equipment loan" as UC1
+  usecase "UC-02 Approve or reject request" as UC2
+  usecase "UC-03 Return equipment" as UC3
+  usecase "Check out equipment" as UC4
+  usecase "Search available equipment" as UC5
+  usecase "View loan history" as UC6
+  usecase "View overdue loans" as UC7
+  usecase "Register equipment / borrower" as UC8
+}
+B --> UC1
+B --> UC5
+B --> UC6
+M --> UC2
+M --> UC3
+M --> UC4
+M --> UC7
+M --> UC8
+UC1 .> UC5 : <<include>>
+@enduml

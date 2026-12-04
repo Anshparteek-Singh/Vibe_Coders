@@ -1,0 +1,86 @@
+@startuml
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam roundcorner 6
+skinparam ArrowColor #333333
+skinparam ClassBorderColor #1F4E79
+skinparam ClassBackgroundColor #F4F8FC
+skinparam PackageBorderColor #7F7F7F
+skinparam NoteBackgroundColor #FFF9DB
+skinparam NoteBorderColor #BFA600
+skinparam dpi 200
+hide empty members
+package "ui" {
+  class ConsoleApp {
+    +run()
+  }
+}
+package "service" {
+  class LoanService {
+    +requestLoan(borrowerId, equipmentId): Loan
+    +approve(loanId): Loan
+    +reject(loanId, reason): Loan
+    +checkOut(loanId): Loan
+    +returnEquipment(loanId, damaged): Loan
+    +history(borrowerId): List<Loan>
+    +pendingRequests(): List<Loan>
+    +overdueLoans(): List<Loan>
+  }
+  class EquipmentService {
+    +register(name, category)
+    +searchAvailable(keyword)
+  }
+  class BorrowerService {
+    +register(name, email, type)
+  }
+  class EquipmentAvailability {
+    +isAvailable(Equipment): boolean
+  }
+}
+package "policy (Strategy)" {
+  class BorrowingPolicyRegistry {
+    +forType(BorrowerType)
+  }
+  interface BorrowingPolicy <<interface>> {
+    +maxActiveLoans(): int
+    +loanPeriodDays(): int
+    +calculateLateFee(daysLate): BigDecimal
+  }
+  class StudentPolicy
+  class FacultyPolicy
+  class StaffPolicy
+}
+package "repository (Repository)" {
+  interface LoanRepository <<interface>>
+  interface EquipmentRepository <<interface>>
+  interface BorrowerRepository <<interface>>
+  class MongoLoanRepository
+  class MongoEquipmentRepository
+  class MongoBorrowerRepository
+}
+ConsoleApp --> LoanService
+ConsoleApp --> EquipmentService
+ConsoleApp --> BorrowerService
+LoanService --> BorrowingPolicyRegistry
+LoanService --> EquipmentAvailability
+LoanService --> LoanRepository
+LoanService --> EquipmentRepository
+LoanService --> BorrowerRepository
+EquipmentService --> EquipmentRepository
+EquipmentService --> EquipmentAvailability
+BorrowerService --> BorrowerRepository
+EquipmentAvailability --> LoanRepository
+BorrowingPolicyRegistry o-- BorrowingPolicy
+BorrowingPolicy <|.. StudentPolicy
+BorrowingPolicy <|.. FacultyPolicy
+BorrowingPolicy <|.. StaffPolicy
+LoanRepository <|.. MongoLoanRepository
+EquipmentRepository <|.. MongoEquipmentRepository
+BorrowerRepository <|.. MongoBorrowerRepository
+note bottom of LoanRepository
+  InMemory*Repository classes (tests and
+  --memory mode) implement the same interfaces.
+end note
+@enduml
